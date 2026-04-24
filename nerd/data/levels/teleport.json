@@ -1,0 +1,115 @@
+{
+  "id": "teleport",
+  "order": 5,
+  "title": "Quantum Teleportation",
+  "subtitle": "Trasferire uno stato senza muovere il qubit",
+
+  "theory": {
+    "intro": "La **teleportazione quantistica** (Bennett et al., 1993) trasferisce uno stato $|\\psi\\rangle$ da un qubit (Alice, $q_0$) a un altro (Bob, $q_2$) usando una coppia entangled condivisa e 2 bit classici. **Nessuna materia viaggia** e **niente supera la velocità della luce**: il canale classico è indispensabile.",
+    "matrix_label": "Schema del protocollo:",
+    "matrix": "|\\psi\\rangle_A \\otimes |\\Phi^+\\rangle_{AB} \\xrightarrow{\\text{CNOT, H, misura}} \\text{2 bit classici} \\xrightarrow{X^{m_2} Z^{m_1}} |\\psi\\rangle_B",
+    "explanation": "(1) Alice e Bob condividono $|\\Phi^+\\rangle$ su $(q_1, q_2)$. (2) Alice esegue CNOT($q_0 \\to q_1$), Hadamard su $q_0$. (3) Misura $q_0, q_1$ → 2 bit classici $(m_1, m_2)$. (4) Bob applica $X^{m_2} Z^{m_1}$ su $q_2$. Alla fine $q_2$ è $|\\psi\\rangle$, e $q_0$ lo ha **perso** (no-cloning theorem).",
+
+    "python_primer": [
+      {
+        "code": "m1 = qml.measure(0)",
+        "explain": "**Mid-circuit measurement**: misura il qubit 0 durante il circuito. Ritorna un riferimento simbolico al risultato classico (0 o 1). Diverso da `qml.probs`, che è alla fine del QNode."
+      },
+      {
+        "code": "qml.cond(m1, qml.PauliZ)(wires=2)",
+        "explain": "**Operazione condizionata**: applica `PauliZ` a q2 **solo se** $m_1 = 1$. Questo è il cuore della 'correzione' nella teleportazione: Bob sceglie cosa fare in base ai bit classici ricevuti da Alice."
+      },
+      {
+        "code": "qml.RY(theta, wires=0)",
+        "explain": "Prepariamo uno stato arbitrario $|\\psi\\rangle$ su $q_0$ — qualunque angolo $\\theta$ produce uno stato non banale. Il test: questo stato deve apparire identico su $q_2$ alla fine."
+      }
+    ],
+
+    "refs": [
+      { "label": "Bennett et al., 1993 — PRL", "url": "https://journals.aps.org/prl/abstract/10.1103/PhysRevLett.70.1895" },
+      { "label": "PennyLane: mid-circuit measurements", "url": "https://docs.pennylane.ai/en/stable/introduction/dynamic_quantum_circuits.html" }
+    ]
+  },
+
+  "quiz": {
+    "pass_threshold": 2,
+    "questions": [
+      {
+        "type": "order",
+        "prompt": "Ordina le **4 fasi principali** del protocollo di teleportazione:",
+        "items": [
+          "Alice esegue CNOT(q0→q1) + Hadamard(q0) + misura",
+          "Bob applica correzioni X^m2 e Z^m1 su q2",
+          "Preparazione di |ψ⟩ su q0 (Alice)",
+          "Creazione di |Φ+⟩ su (q1, q2) condiviso tra Alice e Bob"
+        ],
+        "correct_order": [2, 3, 0, 1],
+        "explanation": "Prima Alice prepara lo stato da teleportare. Poi serve la coppia entangled come 'canale quantistico'. Poi Alice fa la sua procedura (CNOT+H+misura). Infine Bob corregge con X/Z."
+      },
+      {
+        "type": "fill_blank",
+        "prompt": "Applicare PauliX su q2 **solo se** il bit classico $m_2 = 1$:",
+        "code_before": "qml.cond(m2, ",
+        "code_after": ")(wires=2)",
+        "options": ["qml.PauliX", "qml.PauliX(wires=2)", "PauliX", "qml.X"],
+        "correct": 0,
+        "explanation": "`qml.cond(condition, operation)` prende la classe del gate (senza chiamarla e senza wires). L'applicazione effettiva avviene con `(wires=...)` in coda. Passare `qml.PauliX(wires=2)` già valutato non funziona."
+      },
+      {
+        "type": "predict",
+        "prompt": "Cosa impedisce alla teleportazione quantistica di trasmettere informazione più veloce della luce?",
+        "options": [
+          "Il canale quantistico richiede energia",
+          "I 2 bit classici necessari alle correzioni viaggiano a velocità ≤ c",
+          "L'entanglement collassa troppo lentamente",
+          "Bob non sa quando Alice ha misurato"
+        ],
+        "correct": 1,
+        "explanation": "Senza i bit classici $(m_1, m_2)$ Bob ha uno stato misto inutilizzabile: non può 'scegliere' le correzioni giuste. Quei 2 bit viaggiano su un canale classico normale, che non può superare $c$. Questo salva la relatività."
+      }
+    ]
+  },
+
+  "task": "Completa il protocollo. Hai già la preparazione di $|\\psi\\rangle$, il Bell pair su $(q_1, q_2)$, le misure e le correzioni. Manca il **lato Alice**: CNOT($q_0 \\to q_1$) seguito da Hadamard su $q_0$.",
+  "solution_code": "import pennylane as qml\nimport numpy as np\n\ndev = qml.device(\"default.qubit\", wires=3)\n\n@qml.qnode(dev)\ndef teleport(theta):\n    qml.RY(theta, wires=0)\n    qml.Hadamard(wires=1)\n    qml.CNOT(wires=[1, 2])\n\n    qml.CNOT(wires=[0, 1])\n    qml.Hadamard(wires=0)\n\n    m1 = qml.measure(0)\n    m2 = qml.measure(1)\n    qml.cond(m2, qml.PauliX)(wires=2)\n    qml.cond(m1, qml.PauliZ)(wires=2)\n\n    return qml.probs(wires=2)\n",
+
+  "code_template": "import pennylane as qml\nimport numpy as np\n\ndev = qml.device(\"default.qubit\", wires=3)\n\n@qml.qnode(dev)\ndef teleport(theta):\n    # prepara |ψ⟩ su q0\n    qml.RY(theta, wires=0)\n\n    # coppia di Bell su (q1, q2)\n    qml.Hadamard(wires=1)\n    qml.CNOT(wires=[1, 2])\n\n    # --- lato Alice ---\n    qml.{{STEP1}}(wires=[0, 1])\n    qml.{{STEP2}}(wires=0)\n\n    # misure + correzioni condizionate\n    m1 = qml.measure(0)\n    m2 = qml.measure(1)\n    qml.cond(m2, qml.PauliX)(wires=2)\n    qml.cond(m1, qml.PauliZ)(wires=2)\n\n    return qml.probs(wires=2)",
+  "blanks": {
+    "STEP1": {
+      "prompt": "Primo passo del lato Alice (operazione tra q0 e q1)?",
+      "options": ["CZ", "CNOT", "SWAP"],
+      "correct": 1,
+      "hints": {
+        "0": "CZ applica solo fase, non proietta sulla base di Bell.",
+        "2": "SWAP scambierebbe q0 e q1, ma qui q1 è già entangled con q2: distruggeresti il canale."
+      }
+    },
+    "STEP2": {
+      "prompt": "Secondo passo su q0 per proiettare sulla base di Bell?",
+      "options": ["Hadamard", "PauliX", "RY"],
+      "correct": 0,
+      "hints": {
+        "1": "PauliX è un flip, non completa la proiezione di Bell.",
+        "2": "RY è parametrico e qui non serve una rotazione arbitraria: serve Hadamard."
+      }
+    }
+  },
+
+  "expected": { "probs": [0.75, 0.25] },
+
+  "animation": "teleport",
+  "animation_params": {
+    "theta": 1.047,
+    "initial_probs": [0.75, 0.25],
+    "steps": [
+      { "label": "Alice prepara |ψ⟩ = RY(θ)|0⟩ su q0", "phase": "prepare" },
+      { "label": "Creazione di |Φ+⟩ su (q1, q2): canale entangled condiviso", "phase": "bell" },
+      { "label": "Alice esegue CNOT(q0→q1) + H(q0) e misura: 2 bit classici", "phase": "measure" },
+      { "label": "Bob applica X^m2, Z^m1 su q2: |ψ⟩ ricostruito", "phase": "correct" },
+      { "label": "Teleportazione completata: q2 = |ψ⟩, q0 lo ha perso (no-cloning)", "phase": "done" }
+    ]
+  },
+
+  "reward_food": "fotone-oro.png",
+  "next": "rotations"
+}

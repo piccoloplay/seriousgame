@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BLINK · Nerd Mode — Quantum Coding Lab</title>
+  <link rel="stylesheet" href="css/nerd.css">
+</head>
+<body class="nerd-body">
+
+  <!-- Intro full-screen: BLINK dice "ora basta giochini" -->
+  <div class="nerd-intro" id="nerd-intro">
+    <div class="intro-bg-grid"></div>
+    <div class="intro-content">
+      <img class="intro-blink" src="../assets/pet/happy.png" alt="BLINK">
+      <div class="intro-speech">
+        <div class="intro-text intro-text-1">ORA BASTA GIOCHINI.</div>
+        <div class="intro-text intro-text-2">QUI SI FA SUL SERIO.</div>
+      </div>
+      <div class="intro-skip">tocca per entrare</div>
+    </div>
+  </div>
+
+  <header class="nerd-header">
+    <a href="../index.html" class="nerd-back">← BLINK</a>
+    <div class="nerd-title">
+      <span class="tag">NERD MODE</span>
+      <h1>Quantum Coding Lab</h1>
+    </div>
+    <div class="nerd-sub">PennyLane · Python · Matematica vera</div>
+  </header>
+
+  <main class="nerd-hub">
+
+    <section class="hub-intro">
+      <p>Cinque livelli di <strong>quantum computing reale</strong> in PennyLane. Ogni livello include formalismo matematico, codice Python e un visualizzatore interattivo. Pattern-matching per il check, <em>no execution</em>. Per i nerd veri.</p>
+    </section>
+
+    <section class="level-grid">
+
+      <a href="level.html?id=rotations" class="level-card unlocked">
+        <div class="lvl-index">01</div>
+        <div class="lvl-icon">∡</div>
+        <div class="lvl-body">
+          <div class="lvl-title">Rotazioni RY</div>
+          <div class="lvl-desc">Il primo gate parametrico. Dal ket |0⟩ alla sovrapposizione uniforme.</div>
+          <div class="lvl-meta">
+            <span class="meta-chip">1 qubit</span>
+            <span class="meta-chip">gate parametrico</span>
+            <span class="meta-chip">Bloch</span>
+          </div>
+        </div>
+        <div class="lvl-arrow">→</div>
+      </a>
+
+      <a href="level.html?id=bell" class="level-card unlocked">
+        <div class="lvl-index">02</div>
+        <div class="lvl-icon">⟐</div>
+        <div class="lvl-body">
+          <div class="lvl-title">Stato di Bell</div>
+          <div class="lvl-desc">Hadamard + CNOT → entanglement massimale. Il teorema di Bell in codice.</div>
+          <div class="lvl-meta">
+            <span class="meta-chip">2 qubit</span>
+            <span class="meta-chip">CNOT</span>
+            <span class="meta-chip">entanglement</span>
+          </div>
+        </div>
+        <div class="lvl-arrow">→</div>
+      </a>
+
+      <a href="level.html?id=grover" class="level-card unlocked">
+        <div class="lvl-index">03</div>
+        <div class="lvl-icon">⊛</div>
+        <div class="lvl-body">
+          <div class="lvl-title">Grover Search</div>
+          <div class="lvl-desc">Oracolo + amplitude amplification. Speedup √N su ricerca non strutturata.</div>
+          <div class="lvl-meta">
+            <span class="meta-chip">n qubit</span>
+            <span class="meta-chip">oracle</span>
+            <span class="meta-chip">diffusion</span>
+          </div>
+        </div>
+        <div class="lvl-arrow">→</div>
+      </a>
+
+      <a href="level.html?id=toffoli" class="level-card unlocked">
+        <div class="lvl-index">04</div>
+        <div class="lvl-icon">◬</div>
+        <div class="lvl-body">
+          <div class="lvl-title">Toffoli (CCNOT)</div>
+          <div class="lvl-desc">AND reversibile. Base della computazione classica in forma quantistica.</div>
+          <div class="lvl-meta">
+            <span class="meta-chip">3 qubit</span>
+            <span class="meta-chip">multi-control</span>
+            <span class="meta-chip">reversibile</span>
+          </div>
+        </div>
+        <div class="lvl-arrow">→</div>
+      </a>
+
+      <a href="level.html?id=teleport" class="level-card unlocked">
+        <div class="lvl-index">05</div>
+        <div class="lvl-icon">⟿</div>
+        <div class="lvl-body">
+          <div class="lvl-title">Quantum Teleportation</div>
+          <div class="lvl-desc">Bell pair + misura + correzione condizionata. Trasferisci uno stato senza muovere il qubit.</div>
+          <div class="lvl-meta">
+            <span class="meta-chip">3 qubit</span>
+            <span class="meta-chip">mid-circuit measure</span>
+            <span class="meta-chip">protocollo</span>
+          </div>
+        </div>
+        <div class="lvl-arrow">→</div>
+      </a>
+
+    </section>
+
+    <section class="hub-footer">
+      <div class="footer-block">
+        <div class="footer-label">STACK</div>
+        <div>CodeMirror 5 · KaTeX · Three.js · vanilla ES modules.</div>
+      </div>
+    </section>
+
+  </main>
+
+  <div class="pet-corner">
+    <img src="../assets/pet/idle_front.png" alt="BLINK" id="pet-sprite">
+    <div class="pet-speech">Qui si fa sul serio.</div>
+  </div>
+
+  <script>
+    (function() {
+      const intro = document.getElementById('nerd-intro');
+      if (!intro) return;
+      let closed = false;
+      const close = () => {
+        if (closed) return;
+        closed = true;
+        intro.classList.add('exit');
+        setTimeout(() => { intro.style.display = 'none'; }, 600);
+      };
+      // chiude automaticamente dopo ~4.2s
+      const autoT = setTimeout(close, 4200);
+      // tap ovunque per saltare (ma non troppo presto, lascia vedere almeno BLINK)
+      intro.addEventListener('click', () => {
+        clearTimeout(autoT);
+        close();
+      });
+      // ESC per saltare
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !closed) { clearTimeout(autoT); close(); }
+      });
+    })();
+  </script>
+
+</body>
+</html>

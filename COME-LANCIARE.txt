@@ -1,0 +1,3 @@
+cd '/Users/silviurobertplesoiu/blinkAr3d/quantum-ar (1)';
+python3 -m http.server 8000 --bind 0.0.0.0 
+npx local-ssl-proxy --source 8443 --target 8000     

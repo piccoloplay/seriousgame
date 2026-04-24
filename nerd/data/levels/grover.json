@@ -1,0 +1,116 @@
+{
+  "id": "grover",
+  "order": 3,
+  "title": "Grover Search",
+  "subtitle": "Amplitude amplification su 2 qubit",
+
+  "theory": {
+    "intro": "L'algoritmo di **Grover** (1996) trova un elemento marcato in un database non strutturato di $N$ elementi in $O(\\sqrt{N})$ passi, contro $O(N)$ classico. Non è esponenziale come Shor, ma un quadratic speedup provato ottimo.",
+    "matrix_label": "Una iterazione di Grover è:",
+    "matrix": "G = (2|\\psi\\rangle\\langle\\psi| - I) \\cdot O_f",
+    "explanation": "Si parte da una sovrapposizione uniforme $|\\psi\\rangle = H^{\\otimes n}|0\\rangle^{\\otimes n}$. L'**oracolo** $O_f$ flippa il segno dell'ampiezza dello stato marcato. La **diffusion** riflette le ampiezze attorno alla media, amplificando quella marcata. Per $N=4$ basta **1 iterazione** per raggiungere probabilità 1.",
+
+    "python_primer": [
+      {
+        "code": "qml.CZ(wires=[0, 1])",
+        "explain": "**Controlled-Z**: flippa il segno (moltiplica per $-1$) solo quando entrambi i qubit sono $|1\\rangle$. Perfetto come **oracolo** che marca $|11\\rangle$ con una fase."
+      },
+      {
+        "code": "qml.PauliX(wires=0)",
+        "explain": "Pauli X = NOT quantistico: flippa $|0\\rangle \\leftrightarrow |1\\rangle$. Usato nel blocco di diffusion tra due Hadamard per riflettere attorno alla media."
+      },
+      {
+        "code": "# blocco diffusion standard:\nqml.Hadamard(wires=0); qml.Hadamard(wires=1)\nqml.PauliX(wires=0); qml.PauliX(wires=1)\nqml.CZ(wires=[0, 1])\nqml.PauliX(wires=0); qml.PauliX(wires=1)\nqml.Hadamard(wires=0); qml.Hadamard(wires=1)",
+        "explain": "La **diffusion** $D = H^{\\otimes n} \\cdot X^{\\otimes n} \\cdot CZ \\cdot X^{\\otimes n} \\cdot H^{\\otimes n}$ è un operatore di riflessione attorno a $|\\psi\\rangle$. Riga per riga stai scrivendo esattamente questo."
+      }
+    ],
+
+    "refs": [
+      { "label": "Grover, 1996 (arXiv)", "url": "https://arxiv.org/abs/quant-ph/9605043" },
+      { "label": "PennyLane: qml.CZ", "url": "https://docs.pennylane.ai/en/stable/code/api/pennylane.CZ.html" }
+    ]
+  },
+
+  "quiz": {
+    "pass_threshold": 2,
+    "questions": [
+      {
+        "type": "fill_blank",
+        "prompt": "L'oracolo di Grover deve marcare lo stato $|11\\rangle$ con un flip di segno. Quale gate è perfetto per questo?",
+        "code_before": "qml.",
+        "code_after": "(wires=[0, 1])",
+        "options": ["CNOT", "CZ", "SWAP", "Toffoli"],
+        "correct": 1,
+        "explanation": "**CZ** (controlled-Z) moltiplica per $-1$ solo $|11\\rangle$. CNOT scambia stati (non flippa segni). SWAP scambia qubit. Toffoli è a 3 qubit."
+      },
+      {
+        "type": "predict",
+        "prompt": "Dopo sovrapposizione + oracolo ma PRIMA della diffusion, le ampiezze sono $[0.5, 0.5, 0.5, -0.5]$. Misurando subito, quale distribuzione osservi?",
+        "options": [
+          "[0.5, 0.5, 0.5, -0.5] — come le ampiezze",
+          "[0.25, 0.25, 0.25, 0.25] — uniforme",
+          "[0, 0, 0, 1] — marcato",
+          "[0.5, 0.5, 0.5, 0.5] — valore assoluto"
+        ],
+        "correct": 1,
+        "explanation": "Le **probabilità** sono $|\\text{ampiezza}|^2$: ogni ampiezza $\\pm 0.5$ dà probabilità $0.25$. Senza la diffusion il segno non è osservabile — sarà la diffusion a tradurlo in un'amplificazione di probabilità."
+      },
+      {
+        "type": "order",
+        "prompt": "Ordina i 3 macro-blocchi di una iterazione Grover:",
+        "items": [
+          "Oracolo (flip segno su stato marcato)",
+          "Diffusion (riflessione attorno alla media)",
+          "Sovrapposizione uniforme (H su tutti i qubit)"
+        ],
+        "correct_order": [2, 0, 1],
+        "explanation": "Prima si prepara lo stato uniforme $|\\psi\\rangle = H^{\\otimes n}|0\\rangle$. Poi oracolo (marca). Poi diffusion (amplifica). Senza iniziale uniforme, l'oracolo non ha effetto sulla distribuzione."
+      }
+    ]
+  },
+
+  "task": "Completa l'algoritmo di Grover a 2 qubit per trovare $|11\\rangle$. Applica Hadamard su entrambi i qubit, poi l'**oracolo** che marca $|11\\rangle$, infine la diffusion. Distribuzione finale: probabilità 1 su $|11\\rangle$.",
+  "solution_code": "import pennylane as qml\n\ndev = qml.device(\"default.qubit\", wires=2)\n\n@qml.qnode(dev)\ndef grover():\n    qml.Hadamard(wires=0)\n    qml.Hadamard(wires=1)\n\n    qml.CZ(wires=[0, 1])  # oracolo\n\n    qml.Hadamard(wires=0)\n    qml.Hadamard(wires=1)\n    qml.PauliX(wires=0)\n    qml.PauliX(wires=1)\n    qml.CZ(wires=[0, 1])\n    qml.PauliX(wires=0)\n    qml.PauliX(wires=1)\n    qml.Hadamard(wires=0)\n    qml.Hadamard(wires=1)\n\n    return qml.probs(wires=[0, 1])\n",
+
+  "code_template": "import pennylane as qml\n\ndev = qml.device(\"default.qubit\", wires=2)\n\n@qml.qnode(dev)\ndef grover():\n    # sovrapposizione uniforme\n    qml.Hadamard(wires=0)\n    qml.Hadamard(wires=1)\n\n    # ORACOLO: marca |11⟩ con un flip di segno\n    qml.{{ORACLE}}(wires=[0, 1])\n\n    # DIFFUSION: riflessione attorno alla media\n    qml.Hadamard(wires=0)\n    qml.Hadamard(wires=1)\n    qml.PauliX(wires=0)\n    qml.PauliX(wires=1)\n    qml.{{DIFFUSION_CORE}}(wires=[0, 1])\n    qml.PauliX(wires=0)\n    qml.PauliX(wires=1)\n    qml.Hadamard(wires=0)\n    qml.Hadamard(wires=1)\n\n    return qml.probs(wires=[0, 1])",
+  "blanks": {
+    "ORACLE": {
+      "prompt": "Gate che flippa il segno di |11⟩?",
+      "options": ["CNOT", "CZ", "SWAP"],
+      "correct": 1,
+      "hints": {
+        "0": "CNOT scambia stati base, non agisce sul segno.",
+        "2": "SWAP scambia i qubit, non marca alcuno stato."
+      }
+    },
+    "DIFFUSION_CORE": {
+      "prompt": "Gate interno del blocco diffusion (riflessione su |00⟩ dopo H·X)?",
+      "options": ["CNOT", "CZ", "SWAP"],
+      "correct": 1,
+      "hints": {
+        "0": "CNOT non è la riflessione attorno alla media.",
+        "2": "SWAP è lo scambio, non serve qui."
+      }
+    }
+  },
+
+  "expected": {
+    "statevector": [[0, 0], [0, 0], [0, 0], [1, 0]],
+    "probs": [0, 0, 0, 1]
+  },
+
+  "animation": "grover",
+  "animation_params": {
+    "n": 4,
+    "marked": 3,
+    "steps": [
+      { "label": "Stato iniziale |00⟩: tutto su indice 0", "amps": [1, 0, 0, 0] },
+      { "label": "H⊗H: sovrapposizione uniforme (ogni ampiezza = 0.5)", "amps": [0.5, 0.5, 0.5, 0.5] },
+      { "label": "Oracolo CZ: flip del segno su |11⟩", "amps": [0.5, 0.5, 0.5, -0.5] },
+      { "label": "Diffusion: riflessione attorno alla media → |11⟩ amplificato", "amps": [0, 0, 0, 1] }
+    ]
+  },
+
+  "reward_food": "frangia-quantica.png",
+  "next": "toffoli"
+}

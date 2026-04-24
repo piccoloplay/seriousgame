@@ -1,0 +1,118 @@
+{
+  "id": "toffoli",
+  "order": 4,
+  "title": "Toffoli (CCNOT)",
+  "subtitle": "AND reversibile a 3 qubit",
+
+  "theory": {
+    "intro": "Il gate **Toffoli** (o **CCNOT**) flippa il qubit target solo se entrambi i controlli sono $|1\\rangle$. È il gate universale per la computazione classica reversibile e, con Hadamard, anche per quella quantistica.",
+    "matrix_label": "Azione sulla base computazionale:",
+    "matrix": "\\text{CCNOT}|c_0, c_1, t\\rangle = |c_0, c_1, t \\oplus (c_0 \\land c_1)\\rangle",
+    "explanation": "Toffoli implementa un AND classico reversibile: $(c_0, c_1, 0) \\mapsto (c_0, c_1, c_0 \\land c_1)$. Lo testiamo con $c_0 = c_1 = 1$ (stato $|110\\rangle$): Toffoli flippa il target a 1 → $|111\\rangle$, cioè indice 7 con probabilità 1.",
+
+    "python_primer": [
+      {
+        "code": "dev = qml.device(\"default.qubit\", wires=3)",
+        "explain": "Ora ci servono **3 qubit**. I wire vanno da 0 a 2."
+      },
+      {
+        "code": "qml.PauliX(wires=0)",
+        "explain": "Pauli X = NOT classico. Applicato su $|0\\rangle$ lo porta a $|1\\rangle$. Lo usiamo per **preparare** uno stato iniziale diverso da $|000\\rangle$."
+      },
+      {
+        "code": "qml.Toffoli(wires=[0, 1, 2])",
+        "explain": "Toffoli richiede una lista di **3 wire**: `[controllo_0, controllo_1, target]`. L'ordine è fissato: i primi due sono i controlli, l'ultimo è il target. Invertire l'ordine cambia completamente il significato."
+      },
+      {
+        "code": "qml.probs(wires=[0, 1, 2])",
+        "explain": "Con 3 qubit ritorniamo **8** probabilità: indice 0 = |000⟩, 1 = |001⟩, ..., 7 = |111⟩. Binario letto da qubit 0 (MSB) a qubit 2 (LSB)."
+      }
+    ],
+
+    "refs": [
+      { "label": "PennyLane: qml.Toffoli", "url": "https://docs.pennylane.ai/en/stable/code/api/pennylane.Toffoli.html" },
+      { "label": "Nielsen & Chuang, §1.4.2", "url": "" }
+    ]
+  },
+
+  "quiz": {
+    "pass_threshold": 2,
+    "questions": [
+      {
+        "type": "fill_blank",
+        "prompt": "Come scrivi un Toffoli con controlli su q0 e q1, target su q2?",
+        "code_before": "qml.Toffoli(wires=",
+        "code_after": ")",
+        "options": ["[0, 1, 2]", "[2, 0, 1]", "[0, 2, 1]", "[1, 2, 0]"],
+        "correct": 0,
+        "explanation": "Convenzione PennyLane: `[control_0, control_1, target]`. Il target è **sempre l'ultimo** elemento della lista."
+      },
+      {
+        "type": "predict",
+        "prompt": "Stato iniziale $|101\\rangle$ (q0=1, q1=0, q2=1). Applico Toffoli(0,1→2). Risultato?",
+        "options": [
+          "|111⟩ (il target viene flippato)",
+          "|100⟩ (il target viene flippato)",
+          "|101⟩ (invariato: non entrambi i controlli sono 1)",
+          "|001⟩ (si azzera q0)"
+        ],
+        "correct": 2,
+        "explanation": "Toffoli flippa il target **solo** se entrambi i controlli sono $|1\\rangle$. Qui q1=0, quindi lo stato resta invariato: $|101\\rangle$."
+      },
+      {
+        "type": "order",
+        "prompt": "Per verificare che Toffoli produca $|111\\rangle$, ordina le operazioni:",
+        "items": [
+          "qml.Toffoli(wires=[0, 1, 2])",
+          "qml.PauliX(wires=1)",
+          "qml.PauliX(wires=0)",
+          "return qml.probs(wires=[0, 1, 2])"
+        ],
+        "correct_order": [2, 1, 0, 3],
+        "explanation": "Si parte da $|000\\rangle$. Servono due X per portare lo stato a $|110\\rangle$ (l'ordine tra X e X è indifferente, ma DEVONO venire prima del Toffoli). Poi Toffoli → $|111\\rangle$. Infine il return."
+      }
+    ]
+  },
+
+  "task": "Prepara lo stato $|110\\rangle$ con due $X$, poi applica **Toffoli** con controlli $(0,1)$ e target $2$. La distribuzione finale deve avere probabilità 1 sull'indice 7 ($|111\\rangle$).",
+  "solution_code": "import pennylane as qml\n\ndev = qml.device(\"default.qubit\", wires=3)\n\n@qml.qnode(dev)\ndef ccnot_demo():\n    qml.PauliX(wires=0)\n    qml.PauliX(wires=1)\n    qml.Toffoli(wires=[0, 1, 2])\n    return qml.probs(wires=[0, 1, 2])\n",
+
+  "code_template": "import pennylane as qml\n\ndev = qml.device(\"default.qubit\", wires=3)\n\n@qml.qnode(dev)\ndef ccnot_demo():\n    # prepara |110⟩\n    qml.PauliX(wires=0)\n    qml.PauliX(wires=1)\n    # applica il gate\n    qml.{{GATE}}(wires={{WIRES}})\n    return qml.probs(wires=[0, 1, 2])",
+  "blanks": {
+    "GATE": {
+      "prompt": "Quale gate flippa il target solo se entrambi i controlli sono 1?",
+      "options": ["CNOT", "Toffoli", "CSWAP"],
+      "correct": 1,
+      "hints": {
+        "0": "CNOT ha 1 solo controllo. Ne servono 2.",
+        "2": "CSWAP (Fredkin) scambia due qubit controllato da un terzo: non è un AND."
+      }
+    },
+    "WIRES": {
+      "prompt": "Ordine corretto (2 controlli + 1 target)?",
+      "options": ["[0, 1, 2]", "[2, 0, 1]", "[0, 2, 1]"],
+      "correct": 0,
+      "hints": {
+        "1": "Il target è sempre l'ultimo elemento della lista.",
+        "2": "q2 deve essere target (ultimo), q0 e q1 sono i controlli (primi due)."
+      }
+    }
+  },
+
+  "expected": { "probs": [0, 0, 0, 0, 0, 0, 0, 1] },
+
+  "animation": "toffoli",
+  "animation_params": {
+    "wires": 3,
+    "initial": [0, 0, 0],
+    "steps": [
+      { "label": "Stato iniziale |000⟩: tutti i qubit spenti", "state": [0, 0, 0] },
+      { "label": "X su q0 → stato |100⟩", "op": { "type": "X", "wire": 0 }, "state": [1, 0, 0] },
+      { "label": "X su q1 → stato |110⟩: entrambi i controlli accesi", "op": { "type": "X", "wire": 1 }, "state": [1, 1, 0] },
+      { "label": "Toffoli(0,1 → 2): target flippa → |111⟩ (indice 7)", "op": { "type": "Toffoli", "controls": [0, 1], "target": 2 }, "state": [1, 1, 1] }
+    ]
+  },
+
+  "reward_food": "chiave-quantica.png",
+  "next": "teleport"
+}

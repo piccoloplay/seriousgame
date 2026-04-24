@@ -1,0 +1,126 @@
+{
+  "id": "rotations",
+  "order": 1,
+  "title": "Rotazioni RY",
+  "subtitle": "Il primo gate parametrico",
+
+  "theory": {
+    "intro": "Un **qubit** è uno stato in $\\mathbb{C}^2$ che possiamo scrivere come $|\\psi\\rangle = \\alpha|0\\rangle + \\beta|1\\rangle$ con $|\\alpha|^2 + |\\beta|^2 = 1$. Il gate di **rotazione** $R_Y(\\theta)$ ruota lo stato di un angolo $\\theta$ attorno all'asse $Y$ della sfera di Bloch.",
+    "matrix_label": "Matrice del gate $R_Y(\\theta)$:",
+    "matrix": "R_Y(\\theta) = \\begin{pmatrix} \\cos(\\theta/2) & -\\sin(\\theta/2) \\\\ \\sin(\\theta/2) & \\cos(\\theta/2) \\end{pmatrix}",
+    "explanation": "Partendo da $|0\\rangle = \\binom{1}{0}$, una rotazione di $\\theta = \\pi/2$ produce $\\frac{1}{\\sqrt{2}}(|0\\rangle + |1\\rangle)$ — una **sovrapposizione uniforme**. La probabilità di misurare 0 o 1 diventa $1/2$ per entrambi gli esiti.",
+
+    "python_primer": [
+      {
+        "code": "import pennylane as qml",
+        "explain": "Importa PennyLane. Il modulo si usa sempre come `qml.qualcosa`: gate, device, decoratori."
+      },
+      {
+        "code": "dev = qml.device(\"default.qubit\", wires=1)",
+        "explain": "Crea un **device**: il simulatore su cui gira il circuito. `default.qubit` è il simulatore classico di PennyLane. `wires=1` = 1 qubit."
+      },
+      {
+        "code": "@qml.qnode(dev)\ndef circuit():\n    ...",
+        "explain": "Il **decoratore** `@qml.qnode(dev)` lega la funzione Python al device. Da quel momento `circuit()` non è più una funzione ordinaria: è un **quantum node** che esegue gate reali sul simulatore."
+      },
+      {
+        "code": "qml.RY(theta, wires=0)",
+        "explain": "Applica il gate $R_Y(\\theta)$ al qubit indicato da `wires=0`. `theta` è un numero in radianti. I wire sono numerati da 0."
+      },
+      {
+        "code": "return qml.probs(wires=0)",
+        "explain": "Il QNode deve ritornare una **misura**. `qml.probs` ritorna la distribuzione di probabilità sugli stati base del/dei qubit indicati. Altre opzioni: `qml.state()`, `qml.expval()`."
+      }
+    ],
+
+    "refs": [
+      { "label": "PennyLane: qml.RY", "url": "https://docs.pennylane.ai/en/stable/code/api/pennylane.RY.html" },
+      { "label": "PennyLane: QNodes", "url": "https://docs.pennylane.ai/en/stable/introduction/circuits.html" },
+      { "label": "Nielsen & Chuang, §1.3.1", "url": "" }
+    ]
+  },
+
+  "quiz": {
+    "pass_threshold": 2,
+    "questions": [
+      {
+        "type": "fill_blank",
+        "prompt": "Quale gate ruota lo stato $|0\\rangle$ in sovrapposizione uniforme attorno all'asse Y?",
+        "code_before": "qml.",
+        "code_after": "(np.pi/2, wires=0)",
+        "options": ["RX", "RY", "RZ", "Hadamard"],
+        "correct": 1,
+        "explanation": "**RY** ruota attorno all'asse Y. RX/RZ ruotano attorno ad altri assi; Hadamard è una rotazione fissa (non parametrica) ma non appartiene alla famiglia R."
+      },
+      {
+        "type": "predict",
+        "prompt": "Partendo da $|0\\rangle$, applicando $R_Y(\\pi)$ qual è la distribuzione di probabilità misurata?",
+        "options": [
+          "[1.0, 0.0]",
+          "[0.0, 1.0]",
+          "[0.5, 0.5]",
+          "[0.25, 0.75]"
+        ],
+        "correct": 1,
+        "explanation": "$R_Y(\\pi)$ ruota di 180° attorno a Y: $|0\\rangle \\to |1\\rangle$. Quindi probabilità 0 su $|0\\rangle$ e 1 su $|1\\rangle$. (Differisce da PauliY solo per una fase globale irrilevante.)"
+      },
+      {
+        "type": "order",
+        "prompt": "Ordina i 4 passi di un QNode PennyLane — dal primo all'ultimo in esecuzione:",
+        "items": [
+          "qml.RY(theta, wires=0)",
+          "def circuit(theta):",
+          "dev = qml.device(\"default.qubit\", wires=1)",
+          "@qml.qnode(dev)"
+        ],
+        "correct_order": [2, 3, 1, 0],
+        "explanation": "Prima si crea il **device**, poi si applica il **decoratore** `@qml.qnode(dev)` alla **funzione** `circuit`, che al suo interno chiama i **gate** come `qml.RY`. Il decoratore ha bisogno del device già esistente."
+      }
+    ]
+  },
+
+  "task": "Completa il circuito applicando un gate $R_Y(\\pi/2)$ sul qubit 0. Il QNode deve restituire la distribuzione di probabilità di misura.",
+  "solution_code": "import pennylane as qml\nimport pennylane.numpy as np\n\ndev = qml.device(\"default.qubit\", wires=1)\n\n@qml.qnode(dev)\ndef circuit():\n    qml.RY(np.pi/2, wires=0)\n    return qml.probs(wires=0)\n\nresult = circuit()\nprint(result)  # [0.5, 0.5]\n",
+
+  "code_template": "import pennylane as qml\nimport pennylane.numpy as np\n\ndev = qml.device(\"default.qubit\", wires=1)\n\n@qml.qnode(dev)\ndef circuit():\n    qml.{{GATE}}({{ANGLE}}, wires=0)\n    return qml.probs(wires=0)\n\nresult = circuit()\nprint(result)",
+  "blanks": {
+    "GATE": {
+      "prompt": "Quale gate ruota attorno all'asse Y?",
+      "options": ["RX", "RY", "RZ", "Hadamard"],
+      "correct": 1,
+      "hints": {
+        "0": "RX ruota attorno all'asse X, non Y.",
+        "2": "RZ lascia invariato |0⟩: non produce sovrapposizione.",
+        "3": "Hadamard funziona ma non è parametrico — serve un gate con angolo."
+      }
+    },
+    "ANGLE": {
+      "prompt": "Quale angolo per la sovrapposizione uniforme?",
+      "options": ["np.pi", "np.pi/2", "np.pi/4", "2*np.pi"],
+      "correct": 1,
+      "hints": {
+        "0": "π porta |0⟩ a |1⟩, non produce sovrapposizione.",
+        "2": "π/4 è metà di quanto serve.",
+        "3": "2π è una rotazione completa: torni a |0⟩."
+      }
+    }
+  },
+
+  "expected": {
+    "statevector": [[0.70710678, 0], [0.70710678, 0]],
+    "probs": [0.5, 0.5],
+    "bloch": { "theta": 1.5707963, "phi": 0 }
+  },
+
+  "animation": "bloch",
+  "animation_params": {
+    "steps": [
+      { "label": "Stato iniziale: |0⟩ sul polo nord (+Z)", "theta": 0, "phi": 0 },
+      { "label": "Applicazione di RY(π/2) — rotazione attorno a Y", "theta": 1.5707963, "phi": 0, "highlight_axis": "Y" },
+      { "label": "Stato finale: equatore (+X) — sovrapposizione 50/50", "theta": 1.5707963, "phi": 0 }
+    ]
+  },
+
+  "reward_food": "fotone-oro.png",
+  "next": "bell"
+}
